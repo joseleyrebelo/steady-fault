@@ -20,18 +20,24 @@
     "dist"
   ],
   "scripts": {
+    "heave": "heave --many ts-util",
+    "postinstall": "yarn run heave",
     "build": "tsc && vite build",
     "lint": "eslint src",
     "ts": "tsc",
     "test": "vitest"
   },
   "keywords": [],
+  "peerDependencies": {
+    "ts-util": "joseleyrebelo/ts-util"
+  },
   "devDependencies": {
     "@types/node": "^22.13.5",
     "@typescript-eslint/eslint-plugin": "^8.25.0",
     "@typescript-eslint/parser": "^8.25.0",
     "eslint": "^8.54.0",
     "ts-node": "^10.9.1",
+    "ts-util": "joseleyrebelo/ts-util",
     "tslib": "^2.8.1",
     "typescript": "^5.0.2",
     "vite": "^6.4.3",

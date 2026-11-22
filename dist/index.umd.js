@@ -1,14 +1,14 @@
 (function(global, factory) {
-  typeof exports === "object" && typeof module !== "undefined" ? factory(exports) : typeof define === "function" && define.amd ? define(["exports"], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, factory(global["ts-util"] = {}));
-})(this, (function(exports2) {
+  typeof exports === "object" && typeof module !== "undefined" ? factory(exports, require("ts-util")) : typeof define === "function" && define.amd ? define(["exports", "ts-util"], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, factory(global["ts-util"] = {}, global["ts-util"]));
+})(this, (function(exports2, tsUtil) {
   "use strict";
-  const steady = (result) => [null, result];
-  const __err = (val) => val[0];
-  const __yield = (val) => val[1];
+  const steady = (result) => {
+    return [null, result];
+  };
   const $ = (probing) => {
     return {
-      err: __err(probing),
-      yield: __yield(probing)
+      err: probing[0],
+      yield: probing[1]
     };
   };
   const fault = (...args) => {
@@ -24,7 +24,7 @@
       else return [new Fault(arg0, arg1), null];
     }
   };
-  function steadyFaulter(...args) {
+  async function steadyFaulter(...args) {
     const arg0 = args[0];
     const arg1 = args[1];
     const baseErrName = "SteadilyCaughtError";
@@ -37,7 +37,9 @@
       errName = arg1 ? arg1 : baseErrName;
     }
     try {
-      return steady(cb());
+      return steady(
+        tsUtil.is.asyncFunction(cb) ? await cb() : cb()
+      );
     } catch (e) {
       if (typeof e === "string") {
         return fault(errName, e);
@@ -49,26 +51,32 @@
     }
   }
   class Fault {
-    constructor(reason, details, key) {
+    constructor(reason, details) {
       this._reason = reason;
       this._details = details;
     }
+    /**
+     * Fault name in capitalized "slug" form (e.g "BadConfig").
+     */
     get reason() {
       return this._reason;
     }
+    /**
+     * Brief description of the error (fault).
+     */
     get details() {
       return this._details;
     }
-    toString() {
+    toString(preSpace = `  `) {
       let detailsPart = "";
       if (this._details instanceof Error) {
         detailsPart = "; Details: " + this._details.message;
       } else if (this._details instanceof Fault) {
-        detailsPart = "\n" + this._details.toString();
+        detailsPart = "\n" + this._details.toString(preSpace + `  `);
       } else if (typeof this._details === "string") {
         detailsPart = "; Details: " + this._details;
       }
-      return `Reason: ${this.reason}${detailsPart}`;
+      return `${preSpace}Reason: "${this._reason}"${detailsPart}`;
     }
   }
   exports2.$ = $;
