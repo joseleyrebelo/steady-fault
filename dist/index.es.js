@@ -31,12 +31,6 @@ class Fault {
 const steady = (result) => {
   return [null, result];
 };
-const $ = (probed) => {
-  return {
-    err: probed[0],
-    yield: probed[1]
-  };
-};
 const fault = (...args) => {
   const arg0 = args[0];
   const arg1 = args[1];
@@ -50,7 +44,13 @@ const fault = (...args) => {
     else return [new Fault(arg0, arg1), null];
   }
 };
-async function steadyFaulter(...args) {
+const $ = (probed) => {
+  return {
+    err: probed[0],
+    yield: probed[1]
+  };
+};
+async function probe(...args) {
   const arg0 = args[0];
   const arg1 = args[1];
   const baseErrName = "SteadilyCaughtError";
@@ -80,6 +80,6 @@ export {
   $,
   Fault,
   fault,
-  steady,
-  steadyFaulter
+  probe,
+  steady
 };

@@ -34,12 +34,6 @@
   const steady = (result) => {
     return [null, result];
   };
-  const $ = (probed) => {
-    return {
-      err: probed[0],
-      yield: probed[1]
-    };
-  };
   const fault = (...args) => {
     const arg0 = args[0];
     const arg1 = args[1];
@@ -53,7 +47,13 @@
       else return [new Fault(arg0, arg1), null];
     }
   };
-  async function steadyFaulter(...args) {
+  const $ = (probed) => {
+    return {
+      err: probed[0],
+      yield: probed[1]
+    };
+  };
+  async function probe(...args) {
     const arg0 = args[0];
     const arg1 = args[1];
     const baseErrName = "SteadilyCaughtError";
@@ -82,7 +82,7 @@
   exports2.$ = $;
   exports2.Fault = Fault;
   exports2.fault = fault;
+  exports2.probe = probe;
   exports2.steady = steady;
-  exports2.steadyFaulter = steadyFaulter;
   Object.defineProperty(exports2, Symbol.toStringTag, { value: "Module" });
 }));

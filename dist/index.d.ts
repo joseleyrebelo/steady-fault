@@ -1,5 +1,6 @@
 /**
- * Returns ad "readable" object structure of a Probed variable (as per having `yield` and `err` properties)
+ * Produces a "readable" take of a Probed variable. Readable as in being an
+ * object with (named) `yield` and `err` properties)
  *
  * @param probed - The probed variable to extrapolate a readable form from.
  */
@@ -9,7 +10,8 @@ export declare const $: <const R extends string, const T extends any>(probed: Pr
 };
 
 /**
- * Object containing aspect relating for a fault, the reason and details to further handle/investigate it.
+ * Object containing aspect relating for a fault, the reason and details to
+ * further handle/investigate it.
  */
 export declare class Fault<const R extends string> {
     protected _reason: R;
@@ -29,7 +31,8 @@ export declare class Fault<const R extends string> {
 /**
  * Ensures/produces a Faulty (Probed) value.
  *
- * @param args - "Composed" variance of what should pertain to a Fault object or a new Fault instantiation.
+ * @param args - "Composed" variance of what should pertain to a Fault object
+ * or a new Fault instantiation.
  */
 export declare const fault: <const R extends string>(...args: [R, Fault<any> | string | Error | Probed<never, Fault<R>>] | [{
     reason: R;
@@ -38,6 +41,20 @@ export declare const fault: <const R extends string>(...args: [R, Fault<any> | s
 
 export declare type Faulty<F extends Fault<string>> = Probed<never, F>;
 
+/**
+ * Ensures that errors thrown (within the callback run) fall into the
+ * steadyFault flow.
+ * - Note, if no errName is defined it defaults to "SteadilyCaughtError"
+ *
+ * @param callback - The callback function contain code meant to be sandboxed.
+ */
+export declare function probe<const E extends string = "SteadilyCaughtError", T extends any = any, R = T extends Promise<unknown> ? Awaited<T> : T>(...args: [() => T, E?] | [
+    {
+    cb: () => T;
+    errName?: E;
+}
+]): Promise<Probed<R, Fault<E>>>;
+
 export declare type Probed<S extends NonNullable<any>, F extends Fault<string> | null = Fault<string>> = [F, null] | [null, S];
 
 export declare type Steady<S extends NonNullable<any>> = Probed<S, never>;
@@ -45,21 +62,9 @@ export declare type Steady<S extends NonNullable<any>> = Probed<S, never>;
 /**
  * Ensures/produces a Steady (Probed) value.
  *
- * @param result - Value to be taken as the yield to be returned in a Probed value.
+ * @param result - Value to be taken as the yield to be returned in a Probed
+ * value.
  */
 export declare const steady: <S extends NonNullable<any>>(result: S) => Steady<S>;
-
-/**
- * Ensures that errors thrown (within the callback run) fall into the steadyFault flow.
- * - Note, if no errName is defined it defaults to "SteadilyCaughtError"
- *
- * @param callback - The callback function contain code meant to be sandboxed.
- */
-export declare function steadyFaulter<const E extends string = "SteadilyCaughtError", T extends any = any, R = T extends Promise<unknown> ? Awaited<T> : T>(...args: [() => T, E?] | [
-    {
-    cb: () => T;
-    errName?: E;
-}
-]): Promise<Probed<R, Fault<E>>>;
 
 export { }

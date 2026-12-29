@@ -1,5 +1,6 @@
 /**
- * Object containing aspect relating for a fault, the reason and details to further handle/investigate it.
+ * Object containing aspect relating for a fault, the reason and details to
+ * further handle/investigate it.
  */
 export class Fault<const R extends string> {
   protected _reason: R;

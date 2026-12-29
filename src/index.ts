@@ -27,8 +27,7 @@ export const fault = <const R extends string>(
     | [{ reason: R; details?: any }]
     | [Probed<never, Fault<R>>]
 ): Faulty<Fault<R>> => {
-  // Note, args are numbered named here since their contents are still
-  // undetermined
+  // Note, args are numbered-named since their contents are still undetermined
   const arg0 = args[0];
   const arg1 = args[1];
 
@@ -44,8 +43,8 @@ export const fault = <const R extends string>(
 };
 
 /**
- * Returns ad "readable" object structure of a Probed variable (as per having
- * `yield` and `err` properties)
+ * Produces a "readable" take of a Probed variable. Readable as in being an
+ * object with (named) `yield` and `err` properties)
  *
  * @param probed - The probed variable to extrapolate a readable form from.
  */
@@ -65,7 +64,7 @@ export const $ = <const R extends string, const T extends any>(
  *
  * @param callback - The callback function contain code meant to be sandboxed.
  */
-export async function steadyFaulter<
+export async function probe<
   const E extends string = "SteadilyCaughtError",
   T extends any = any,
   R = T extends Promise<unknown> ? Awaited<T> : T,
