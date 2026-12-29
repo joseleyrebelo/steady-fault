@@ -1,9 +1,9 @@
 /**
- * Tooling to returns a "readable" form of a Probing, returns and object with yield and err entries.
+ * Returns ad "readable" object structure of a Probed variable (as per having `yield` and `err` properties)
  *
- * @param probing - The probing to inferred the readable form from.
+ * @param probed - The probed variable to extrapolate a readable form from.
  */
-export declare const $: <const R extends string, const T extends any>(probing: Probing<T, Fault<R>>) => {
+export declare const $: <const R extends string, const T extends any>(probed: Probed<T, Fault<R>>) => {
     err: Fault<R> | null;
     yield: T | null;
 };
@@ -27,19 +27,27 @@ export declare class Fault<const R extends string> {
 }
 
 /**
- * Returns a Probing format open receiving a fault.
- * - Ensure that the values it's receiving pertains to a Fault (or the instantiation of a new fault).
+ * Ensures/produces a Faulty (Probed) value.
  *
- * @param args - Composed variance of what should pertain to a Fault object or a new Fault instantiation.
+ * @param args - "Composed" variance of what should pertain to a Fault object or a new Fault instantiation.
  */
-export declare const fault: <const R extends string>(...args: [R, Fault<any> | string | Error | Probing<never, Fault<R>>] | [{
+export declare const fault: <const R extends string>(...args: [R, Fault<any> | string | Error | Probed<never, Fault<R>>] | [{
     reason: R;
     details?: any;
-}] | [Probing<never, Fault<R>>]) => Probing<never, Fault<R>>;
+}] | [Probed<never, Fault<R>>]) => Faulty<Fault<R>>;
 
-export declare type Probing<S extends NonNullable<any>, F extends Fault<string> | null> = [F, null] | [null, S];
+export declare type Faulty<F extends Fault<string>> = Probed<never, F>;
 
-export declare const steady: <S extends NonNullable<any>>(result: S) => Probing<S, never>;
+export declare type Probed<S extends NonNullable<any>, F extends Fault<string> | null = Fault<string>> = [F, null] | [null, S];
+
+export declare type Steady<S extends NonNullable<any>> = Probed<S, never>;
+
+/**
+ * Ensures/produces a Steady (Probed) value.
+ *
+ * @param result - Value to be taken as the yield to be returned in a Probed value.
+ */
+export declare const steady: <S extends NonNullable<any>>(result: S) => Steady<S>;
 
 /**
  * Ensures that errors thrown (within the callback run) fall into the steadyFault flow.
@@ -52,6 +60,6 @@ export declare function steadyFaulter<const E extends string = "SteadilyCaughtEr
     cb: () => T;
     errName?: E;
 }
-]): Promise<Probing<R, Fault<E>>>;
+]): Promise<Probed<R, Fault<E>>>;
 
 export { }

@@ -2,13 +2,42 @@
   typeof exports === "object" && typeof module !== "undefined" ? factory(exports, require("ts-util")) : typeof define === "function" && define.amd ? define(["exports", "ts-util"], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, factory(global["ts-util"] = {}, global["ts-util"]));
 })(this, (function(exports2, tsUtil) {
   "use strict";
+  class Fault {
+    constructor(reason, details) {
+      this._reason = reason;
+      this._details = details;
+    }
+    /**
+     * Fault name in capitalized "slug" form (e.g "BadConfig").
+     */
+    get reason() {
+      return this._reason;
+    }
+    /**
+     * Brief description of the error (fault).
+     */
+    get details() {
+      return this._details;
+    }
+    toString(preSpace = `  `) {
+      let detailsPart = "";
+      if (this._details instanceof Error) {
+        detailsPart = "; Details: " + this._details.message;
+      } else if (this._details instanceof Fault) {
+        detailsPart = "\n" + this._details.toString(preSpace + `  `);
+      } else if (typeof this._details === "string") {
+        detailsPart = "; Details: " + this._details;
+      }
+      return `${preSpace}Reason: "${this._reason}"${detailsPart}`;
+    }
+  }
   const steady = (result) => {
     return [null, result];
   };
-  const $ = (probing) => {
+  const $ = (probed) => {
     return {
-      err: probing[0],
-      yield: probing[1]
+      err: probed[0],
+      yield: probed[1]
     };
   };
   const fault = (...args) => {
@@ -48,35 +77,6 @@
       } else {
         return fault(errName, e);
       }
-    }
-  }
-  class Fault {
-    constructor(reason, details) {
-      this._reason = reason;
-      this._details = details;
-    }
-    /**
-     * Fault name in capitalized "slug" form (e.g "BadConfig").
-     */
-    get reason() {
-      return this._reason;
-    }
-    /**
-     * Brief description of the error (fault).
-     */
-    get details() {
-      return this._details;
-    }
-    toString(preSpace = `  `) {
-      let detailsPart = "";
-      if (this._details instanceof Error) {
-        detailsPart = "; Details: " + this._details.message;
-      } else if (this._details instanceof Fault) {
-        detailsPart = "\n" + this._details.toString(preSpace + `  `);
-      } else if (typeof this._details === "string") {
-        detailsPart = "; Details: " + this._details;
-      }
-      return `${preSpace}Reason: "${this._reason}"${detailsPart}`;
     }
   }
   exports2.$ = $;
