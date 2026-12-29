@@ -1,3 +1,5 @@
+import { AsyncFunction } from 'ts-util';
+
 /**
  * Produces a "readable" take of a Probed variable. Readable as in being an
  * object with (named) `yield` and `err` properties)
@@ -48,7 +50,24 @@ export declare type Faulty<F extends Fault<string>> = Probed<never, F>;
  *
  * @param callback - The callback function contain code meant to be sandboxed.
  */
-export declare function probe<const E extends string = "SteadilyCaughtError", T extends any = any, R = T extends Promise<unknown> ? Awaited<T> : T>(...args: [() => T, E?] | [
+export declare function probe<F extends AsyncFunction<any[], any>, const E extends string = "SteadilyCaughtError", R = Awaited<F>>(...args: [F, E?] | [{
+    cb: F;
+    errName?: E;
+}]): Promise<Probed<R, Fault<E>>>;
+
+export declare function probe<F extends () => any, const E extends string = "SteadilyCaughtError", R = ReturnType<F>>(...args: [F, E?] | [{
+    cb: F;
+    errName?: E;
+}]): Probed<R, Fault<E>>;
+
+/**
+ * Ensures that errors thrown (within the callback run) fall into the
+ * steadyFault flow.
+ * - Note, if no errName is defined it defaults to "SteadilyCaughtError"
+ *
+ * @param callback - The callback function contain code meant to be sandboxed.
+ */
+export declare function probeAsync<const E extends string = "SteadilyCaughtError", T extends any = any, R = T extends Promise<unknown> ? Awaited<T> : T>(...args: [() => T, E?] | [
     {
     cb: () => T;
     errName?: E;
@@ -56,6 +75,13 @@ export declare function probe<const E extends string = "SteadilyCaughtError", T 
 ]): Promise<Probed<R, Fault<E>>>;
 
 export declare type Probed<S extends NonNullable<any>, F extends Fault<string> | null = Fault<string>> = [F, null] | [null, S];
+
+export declare function probeSync<const E extends string = "SteadilyCaughtError", T extends any = any>(...args: [() => T, E?] | [
+    {
+    cb: () => T;
+    errName?: E;
+}
+]): Probed<T, Fault<E>>;
 
 export declare type Steady<S extends NonNullable<any>> = Probed<S, never>;
 

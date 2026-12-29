@@ -1,4 +1,4 @@
-import { is } from "ts-util";
+import { AsyncFunction, is } from "ts-util";
 import { Faulty, Probed, Steady } from "./types";
 import { Fault } from "./Fault";
 
@@ -64,7 +64,7 @@ export const $ = <const R extends string, const T extends any>(
  *
  * @param callback - The callback function contain code meant to be sandboxed.
  */
-export async function probe<
+export async function probeAsync<
   const E extends string = "SteadilyCaughtError",
   T extends any = any,
   R = T extends Promise<unknown> ? Awaited<T> : T,
@@ -108,4 +108,92 @@ export async function probe<
       return fault(errName, e as any);
     }
   }
+}
+
+export function probeSync<
+  const E extends string = "SteadilyCaughtError",
+  T extends any = any,
+>(
+  ...args:
+    | [() => T, E?]
+    | [
+        {
+          cb: () => T;
+          // #etd
+          errName?: E;
+        },
+      ]
+): Probed<T, Fault<E>> {
+  // #etd
+  const arg0 = args[0];
+  const arg1 = args[1];
+  const baseErrName = "SteadilyCaughtError" as E;
+  let cb, errName;
+  if (typeof arg0 === "object") {
+    cb = arg0.cb;
+    errName = arg0.errName ? arg0.errName : baseErrName;
+  } else {
+    cb = arg0;
+    errName = arg1 ? arg1 : baseErrName;
+  }
+
+  try {
+    return steady(cb());
+  } catch (e) {
+    // #etd
+
+    if (typeof e === "string") {
+      return fault(errName, e);
+    } else if (e instanceof Error) {
+      // #etd
+      return fault(errName, e);
+    } else {
+      return fault(errName, e as any);
+    }
+  }
+}
+
+/**
+ * Ensures that errors thrown (within the callback run) fall into the
+ * steadyFault flow.
+ * - Note, if no errName is defined it defaults to "SteadilyCaughtError"
+ *
+ * @param callback - The callback function contain code meant to be sandboxed.
+ */
+export async function probe<
+  F extends AsyncFunction<any[], any>,
+  const E extends string = "SteadilyCaughtError",
+  R = Awaited<F>,
+>(...args: [F, E?] | [{ cb: F; errName?: E }]): Promise<Probed<R, Fault<E>>>;
+export function probe<
+  F extends () => any,
+  const E extends string = "SteadilyCaughtError",
+  R = ReturnType<F>,
+>(...args: [F, E?] | [{ cb: F; errName?: E }]): Probed<R, Fault<E>>;
+export function probe<
+  F extends () => any | AsyncFunction<any[], any>,
+  const E extends string = "SteadilyCaughtError",
+>(...args: [F, E?] | [{ cb: F; errName?: E }]) {
+  const arg0 = args[0];
+  const arg1 = args[1];
+
+  const baseErrName = "SteadilyCaughtError" as E;
+  let cb: F, errName;
+  if (typeof arg0 === "object") {
+    cb = arg0.cb;
+    errName = arg0.errName ? arg0.errName : baseErrName;
+  } else {
+    cb = arg0;
+    errName = arg1 ? arg1 : baseErrName;
+  }
+
+  return is.asyncFunction(cb)
+    ? probeAsync(cb, errName)
+    : probeSync(cb, errName);
+
+  // try {
+  //   return steady(
+  //     is.asyncFunction(cb) ? (Promise.resolve() as R) : (cb() as unknown as R),
+  //   );
+  // } catch (e) {
 }

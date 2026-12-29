@@ -50,7 +50,7 @@ const $ = (probed) => {
     yield: probed[1]
   };
 };
-async function probe(...args) {
+async function probeAsync(...args) {
   const arg0 = args[0];
   const arg1 = args[1];
   const baseErrName = "SteadilyCaughtError";
@@ -76,10 +76,50 @@ async function probe(...args) {
     }
   }
 }
+function probeSync(...args) {
+  const arg0 = args[0];
+  const arg1 = args[1];
+  const baseErrName = "SteadilyCaughtError";
+  let cb, errName;
+  if (typeof arg0 === "object") {
+    cb = arg0.cb;
+    errName = arg0.errName ? arg0.errName : baseErrName;
+  } else {
+    cb = arg0;
+    errName = arg1 ? arg1 : baseErrName;
+  }
+  try {
+    return steady(cb());
+  } catch (e) {
+    if (typeof e === "string") {
+      return fault(errName, e);
+    } else if (e instanceof Error) {
+      return fault(errName, e);
+    } else {
+      return fault(errName, e);
+    }
+  }
+}
+function probe(...args) {
+  const arg0 = args[0];
+  const arg1 = args[1];
+  const baseErrName = "SteadilyCaughtError";
+  let cb, errName;
+  if (typeof arg0 === "object") {
+    cb = arg0.cb;
+    errName = arg0.errName ? arg0.errName : baseErrName;
+  } else {
+    cb = arg0;
+    errName = arg1 ? arg1 : baseErrName;
+  }
+  return is.asyncFunction(cb) ? probeAsync(cb, errName) : probeSync(cb, errName);
+}
 export {
   $,
   Fault,
   fault,
   probe,
+  probeAsync,
+  probeSync,
   steady
 };
